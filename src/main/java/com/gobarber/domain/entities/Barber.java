@@ -1,5 +1,7 @@
 package com.gobarber.domain.entities;
 
+import java.time.Instant;
+
 import com.gobarber.domain.bases.Entity;
 import com.gobarber.domain.interfaces.EntityFactory;
 
@@ -86,6 +88,16 @@ public class Barber extends Entity<Barber.BarberProps> {
     this.userId = props.userId();
   }
 
+  private Barber(BarberProps props, String id, Instant createdAt, Instant updatedAt) {
+    super(id, props, createdAt, updatedAt);
+    this.name = props.name();
+    this.location = props.location();
+    this.description = props.description();
+    this.openAtNight = props.openAtNight();
+    this.openOnWeekends = props.openOnWeekends();
+    this.userId = props.userId();
+  }
+
   public static class Factory implements EntityFactory<Barber, CreateProps, UpdateProps> {
     @Override
     public Either<AppError, Barber> create(CreateProps props) {
@@ -135,6 +147,13 @@ public class Barber extends Entity<Barber.BarberProps> {
           updatedOpenOnWeekends, currentBarber.userId);
 
       return Either.right(new Barber(currentBarber.getId(), validatedProps));
+    }
+
+    public Barber reconstitute(CreateProps props, String id, Instant createdAt, Instant updatedAt) {
+      Name validName = ((Either.Right<InvalidNameError, Name>) nameFactory.create(props.name())).value();
+      var barberProps = new BarberProps(validName, props.location(), props.description(), props.openAtNight(),
+          props.openOnWeekends(), props.userId());
+      return new Barber(barberProps, id, createdAt, updatedAt);
     }
   }
 }

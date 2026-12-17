@@ -51,6 +51,13 @@ public class Appointments extends Entity<AppointmentsProps> {
     this.solicitedDate = props.solicitedDate();
   }
 
+  private Appointments(AppointmentsProps props, String id, Instant createdAt, Instant updatedAt) {
+    super(id, props, createdAt, updatedAt);
+    this.barberId = props.barberId();
+    this.userId = props.userId();
+    this.solicitedDate = props.solicitedDate();
+  }
+
   public static class Factory implements EntityFactory<Appointments, CreateProps, UpdateProps> {
     @Override
     public Either<AppError, Appointments> create(CreateProps props) {
@@ -82,6 +89,11 @@ public class Appointments extends Entity<AppointmentsProps> {
 
       return Either
           .right(new Appointments(currentAppointment.getId(), validatedProps, currentAppointment.getCreatedAt(), null));
+    }
+
+    public Appointments reconstitute(CreateProps props, String id, Instant createdAt, Instant updatedAt) {
+      var appointmentProps = new AppointmentsProps(props.barberId(), props.userId(), props.solicitedDate());
+      return new Appointments(appointmentProps, id, createdAt, updatedAt);
     }
   }
 }

@@ -1,4 +1,3 @@
-
 package com.gobarber.core.factories;
 
 import com.gobarber.core.controllers.appointments.CreateAppointmentController;
