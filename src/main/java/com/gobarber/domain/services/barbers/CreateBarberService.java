@@ -1,4 +1,3 @@
-
 package com.gobarber.domain.services.barbers;
 
 import java.time.Instant;
@@ -36,7 +35,7 @@ public class CreateBarberService
     this.usecase.checkUserDoesNotExists(normalizedUserId);
     this.usecase.checkBarberAlreadyExists(normalizedUserId);
 
-    String normalizedDescription = request.description() != null ? request.description().trim() : "";
+    String normalizedDescription = request.description() != null ? request.description().trim() : null;
 
     var barberOrError = this.entityFactory.create(new Barber.CreateProps(request.name(), request.location(),
         normalizedDescription, request.openAtNight(), request.openOnWeekends(), normalizedUserId));
@@ -50,7 +49,7 @@ public class CreateBarberService
     Barber savedBarber = this.repository.save(validBarber);
 
     var barberOutput = new BarberOutput(savedBarber.getId(), savedBarber.name.value, savedBarber.location.value,
-        savedBarber.description, savedBarber.openAtNight, savedBarber.openOnWeekends, savedBarber.userId,
+        savedBarber.description.value, savedBarber.openAtNight, savedBarber.openOnWeekends, savedBarber.userId,
         savedBarber.getCreatedAt(), savedBarber.getUpdatedAt());
 
     return Either.right(new Response(barberOutput));

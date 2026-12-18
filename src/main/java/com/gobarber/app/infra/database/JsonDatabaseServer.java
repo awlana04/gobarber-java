@@ -163,7 +163,7 @@ public class JsonDatabaseServer {
         Barber b = barbers.get(i);
         sb.append(String.format(
             "    {\"id\":\"%s\",\"name\":\"%s\",\"location\":\"%s\",\"description\":\"%s\",\"openAtNight\":%s,\"openOnWeekends\":%s,\"userId\":\"%s\",\"createdAt\":\"%s\",\"updatedAt\":\"%s\"}%s\n",
-            b.getId(), b.name.value, b.location.value, b.description, b.openAtNight, b.openOnWeekends, b.userId,
+            b.getId(), b.name.value, b.location.value, b.description.value, b.openAtNight, b.openOnWeekends, b.userId,
             b.getCreatedAt(), b.getUpdatedAt(), i < barbers.size() - 1 ? "," : ""));
       }
       sb.append("  ],\n");
