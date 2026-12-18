@@ -1,16 +1,13 @@
+
 package com.gobarber.domain.services.users;
 
 import java.time.Instant;
 
 import com.gobarber.domain.bases.Service;
-
-import com.gobarber.domain.interfaces.IUserRepository;
-
 import com.gobarber.domain.entities.User;
-
+import com.gobarber.domain.interfaces.IUserRepository;
 import com.gobarber.domain.shared.AppError;
 import com.gobarber.domain.shared.Either;
-
 import com.gobarber.domain.usecases.UsersUsecase;
 
 import com.gobarber.core.adapters.models.IHashAdapter;
@@ -19,6 +16,7 @@ import com.gobarber.core.adapters.models.ITokenAdapter;
 public class CreateUserService
     extends
       Service<CreateUserService.Request, CreateUserService.Response, IUserRepository, UsersUsecase, User.Factory> {
+
   public record Request(String name, String email, String password, String location,
       String avatar) implements ServiceRequest {
     public Request(String name, String email, String password, String location) {
@@ -61,7 +59,7 @@ public class CreateUserService
 
     String token = this.tokenAdapter.createToken(savedUser.getId());
 
-    var userOutput = new UserOutput(savedUser.getId(), savedUser.name.value, savedUser.email, savedUser.location,
+    var userOutput = new UserOutput(savedUser.getId(), savedUser.name.value, savedUser.email.value, savedUser.location,
         savedUser.avatar, savedUser.getCreatedAt(), savedUser.getUpdatedAt());
 
     return Either.right(new Response(userOutput, token));

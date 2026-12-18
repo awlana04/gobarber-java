@@ -60,7 +60,7 @@ public class AuthenticateUserService
     }
     String token = this.tokenAdapter.createToken(user.getId());
 
-    var userOutput = new UserOutput(user.getId(), user.name.value, user.email, user.location, user.avatar,
+    var userOutput = new UserOutput(user.getId(), user.name.value, user.email.value, user.location, user.avatar,
         user.getCreatedAt(), user.getUpdatedAt());
 
     return Either.right(new Response(userOutput, token));

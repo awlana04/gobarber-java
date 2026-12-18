@@ -1,43 +1,38 @@
+
 package com.gobarber.domain.entities;
 
 import java.time.Instant;
 
 import com.gobarber.domain.bases.Entity;
+import com.gobarber.domain.entities.modules.Email;
+import com.gobarber.domain.entities.modules.Name;
 import com.gobarber.domain.interfaces.EntityFactory;
-
 import com.gobarber.domain.shared.AppError;
 import com.gobarber.domain.shared.Either;
-
+import com.gobarber.domain.shared.errors.InvalidEmailError;
 import com.gobarber.domain.shared.errors.InvalidNameError;
 import com.gobarber.domain.shared.errors.InvalidUserError;
 
-import com.gobarber.domain.entities.modules.Name;
-
 public class User extends Entity<User.UserProps> {
-  // Replace for Value Objects
-  public record UserProps(Name name, String email, String password, String location, String avatar) {
-    public UserProps(Name name, String email, String password, String location) {
+
+  public record UserProps(Name name, Email email, String password, String location, String avatar) {
+    public UserProps(Name name, Email email, String password, String location) {
       this(name, email, password, location, null);
     }
   }
 
-  // Type of what Create method must receive
   public record CreateProps(String name, String email, String password, String location, String avatar) {
     public CreateProps(String name, String email, String password, String location) {
       this(name, email, password, location, null);
     }
   }
 
-  // Type of what Update method must receive
   public record UpdateProps(String name, String password, String location) {
-    // All these parameters are optional but you can not send without any one of
-    // them
     public boolean isEmpty() {
       return (name == null || name.isBlank()) && (password == null || password.isBlank())
           && (location == null || location.isBlank());
     }
 
-    // The Builder helps to make all the parameters optional
     public static Builder builder() {
       return new Builder();
     }
@@ -69,9 +64,10 @@ public class User extends Entity<User.UserProps> {
   }
 
   private static final Name.Factory nameFactory = new Name.Factory();
+  private static final Email.Factory emailFactory = new Email.Factory();
 
   public Name name;
-  public String email;
+  public Email email;
   public String password;
   public String location;
   public String avatar;
@@ -96,6 +92,7 @@ public class User extends Entity<User.UserProps> {
   }
 
   public static class Factory implements EntityFactory<User, CreateProps, UpdateProps> {
+
     @Override
     public Either<AppError, User> create(CreateProps props) {
       var nameOrError = nameFactory.create(props.name());
@@ -106,7 +103,15 @@ public class User extends Entity<User.UserProps> {
 
       Name validName = ((Either.Right<InvalidNameError, Name>) nameOrError).value();
 
-      var validatedProps = new UserProps(validName, props.email(), props.password(), props.location(), props.avatar());
+      var emailOrError = emailFactory.create(props.email());
+
+      if (emailOrError instanceof Either.Left<InvalidEmailError, Email> left) {
+        return Either.left(left.value());
+      }
+
+      Email validEmail = ((Either.Right<InvalidEmailError, Email>) emailOrError).value();
+
+      var validatedProps = new UserProps(validName, validEmail, props.password(), props.location(), props.avatar());
 
       return Either.right(new User(null, validatedProps));
     }
@@ -123,7 +128,7 @@ public class User extends Entity<User.UserProps> {
 
       Name updatedName = currentUser.name;
 
-      if (props.name != null) {
+      if (props.name() != null) {
         var nameOrError = nameFactory.create(props.name());
 
         if (nameOrError instanceof Either.Left<InvalidNameError, Name> left) {
@@ -133,8 +138,8 @@ public class User extends Entity<User.UserProps> {
         updatedName = ((Either.Right<InvalidNameError, Name>) nameOrError).value();
       }
 
-      String updatedPassword = (props.password != null) ? props.password() : currentUser.password;
-      String updatedLocation = (props.location != null) ? props.location() : currentUser.location;
+      String updatedPassword = props.password() != null ? props.password() : currentUser.password;
+      String updatedLocation = props.location() != null ? props.location() : currentUser.location;
 
       var validatedProps = new UserProps(updatedName, currentUser.email, updatedPassword, updatedLocation,
           currentUser.avatar);
@@ -144,7 +149,11 @@ public class User extends Entity<User.UserProps> {
 
     public User reconstitute(CreateProps props, String id, Instant createdAt, Instant updatedAt) {
       Name validName = ((Either.Right<InvalidNameError, Name>) nameFactory.create(props.name())).value();
-      var userProps = new UserProps(validName, props.email(), props.password(), props.location());
+
+      Email validEmail = ((Either.Right<InvalidEmailError, Email>) emailFactory.create(props.email())).value();
+
+      var userProps = new UserProps(validName, validEmail, props.password(), props.location(), props.avatar());
+
       return new User(userProps, id, createdAt, updatedAt);
     }
   }

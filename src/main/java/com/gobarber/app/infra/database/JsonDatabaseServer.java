@@ -153,7 +153,7 @@ public class JsonDatabaseServer {
         User u = users.get(i);
         sb.append(String.format(
             "    {\"id\":\"%s\",\"name\":\"%s\",\"email\":\"%s\",\"password\":\"%s\",\"location\":\"%s\",\"createdAt\":\"%s\",\"updatedAt\":\"%s\"}%s\n",
-            u.getId(), u.name.value, u.email, u.password, u.location, u.getCreatedAt(), u.getUpdatedAt(),
+            u.getId(), u.name.value, u.email.value, u.password, u.location, u.getCreatedAt(), u.getUpdatedAt(),
             i < users.size() - 1 ? "," : ""));
       }
       sb.append("  ],\n");
@@ -192,7 +192,7 @@ public class JsonDatabaseServer {
 
     @Override
     public Optional<User> findByEmail(String email) {
-      return readUsers().stream().filter(u -> u.email.equals(email)).findFirst();
+      return readUsers().stream().filter(u -> u.email.value.equals(email)).findFirst();
     }
 
     @Override
