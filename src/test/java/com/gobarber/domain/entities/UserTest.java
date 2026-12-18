@@ -1,3 +1,4 @@
+
 package com.gobarber.domain.entities;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,6 +22,11 @@ class UserTest extends BaseTest<User.Factory> {
   void setUp() {
     sut = new User.Factory();
     response = this.sut.create(new User.CreateProps(name, email, password, location));
+
+    if (response instanceof Either.Left<AppError, User> left) {
+      System.out.println("ERRO AO CRIAR USER: " + left.value().getMessage());
+    }
+
     currentResponse = ((Either.Right<AppError, User>) response).value();
   }
 
@@ -35,8 +41,6 @@ class UserTest extends BaseTest<User.Factory> {
     }
   }
 
-  // Verifys if is possible to retrive the User ID, if it is not must throw
-  // MISSING_ID error
   @Test
   void mustNotUpdateUserWhenCurrentUserIsNull() {
     var updatedProps = User.UpdateProps.builder().name(newName).build();
@@ -52,8 +56,6 @@ class UserTest extends BaseTest<User.Factory> {
     }
   }
 
-  // Verifys if all the paramaters are blank or empty, if it is must throw an
-  // EMPTY_PROPS error
   @Test
   void mustNotUpdateWhenBuilderIsEmpty() {
     var emptyProps = User.UpdateProps.builder().build();
@@ -85,9 +87,9 @@ class UserTest extends BaseTest<User.Factory> {
     assertTrue(response.isRight());
     assertNotNull(currentResponse.getId());
     assertEquals(name, currentResponse.name.value);
-    assertEquals(email, currentResponse.email);
+    assertEquals(email, currentResponse.email.value);
     assertEquals(password, currentResponse.password);
-    assertEquals(location, currentResponse.location);
+    assertEquals(location, currentResponse.location.value);
   }
 
   @Test
@@ -102,13 +104,12 @@ class UserTest extends BaseTest<User.Factory> {
 
     assertNotNull(updatedUser.getId());
     assertEquals(currentResponse.getId(), updatedUser.getId());
-    // Ensures new values are different from the old ones
     assertNotEquals(currentResponse.password, updatedUser.password);
-    assertNotEquals(currentResponse.location, updatedUser.location);
-    assertEquals(name, updatedUser.name.value); // Immutable data
-    assertEquals(email, updatedUser.email);
-    assertEquals(newPassword, updatedUser.password); // New data
-    assertEquals(newLocation, updatedUser.location);
+    assertNotEquals(currentResponse.location.value, updatedUser.location.value);
+    assertEquals(name, updatedUser.name.value);
+    assertEquals(email, updatedUser.email.value);
+    assertEquals(newPassword, updatedUser.password);
+    assertEquals(newLocation, updatedUser.location.value);
   }
 
   @Test
@@ -123,10 +124,10 @@ class UserTest extends BaseTest<User.Factory> {
     assertEquals(currentResponse.getId(), updatedUser.getId());
     assertNotEquals(currentResponse.name.value, updatedUser.name.value);
     assertNotEquals(currentResponse.password, updatedUser.password);
-    assertNotEquals(currentResponse.location, updatedUser.location);
+    assertNotEquals(currentResponse.location.value, updatedUser.location.value);
     assertEquals(newName, updatedUser.name.value);
-    assertEquals(email, updatedUser.email);
+    assertEquals(email, updatedUser.email.value);
     assertEquals(newPassword, updatedUser.password);
-    assertEquals(newLocation, updatedUser.location);
+    assertEquals(newLocation, updatedUser.location.value);
   }
 }

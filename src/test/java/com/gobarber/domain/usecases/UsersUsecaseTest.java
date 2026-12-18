@@ -35,7 +35,7 @@ class UsersUsecaseTest extends BaseTest<UsersUsecase> {
   @Test
   void shouldThrowErrorWhenUserAlreadyExists() {
     var error = assertThrows(UserRepositoryError.class, () -> {
-      this.sut.checkUserAlreadyExists(user.email);
+      this.sut.checkUserAlreadyExists(user.email.value);
     });
 
     assertEquals(UserRepositoryError.Reason.ALREADY_EXISTS, error.reason);
@@ -65,6 +65,6 @@ class UsersUsecaseTest extends BaseTest<UsersUsecase> {
 
     assertNotNull(foundUser);
     assertEquals(user.getId(), foundUser.getId());
-    assertEquals(user.email, foundUser.email);
+    assertEquals(user.email.value, foundUser.email.value);
   }
 }

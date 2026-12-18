@@ -1,20 +1,23 @@
+
 package com.gobarber.domain.entities;
 
 import java.time.Instant;
 
 import com.gobarber.domain.bases.Entity;
 import com.gobarber.domain.interfaces.EntityFactory;
-
 import com.gobarber.domain.shared.AppError;
 import com.gobarber.domain.shared.Either;
-
 import com.gobarber.domain.shared.errors.InvalidBarberError;
+import com.gobarber.domain.shared.errors.InvalidDescriptionError;
 import com.gobarber.domain.shared.errors.InvalidNameError;
+import com.gobarber.domain.shared.errors.InvalidLocationError;
 import com.gobarber.domain.entities.modules.Name;
+import com.gobarber.domain.entities.modules.Location;
+import com.gobarber.domain.entities.modules.Description;
 
 public class Barber extends Entity<Barber.BarberProps> {
-  public record BarberProps(Name name, String location, String description, boolean openAtNight, boolean openOnWeekends,
-      String userId) {}
+  public record BarberProps(Name name, Location location, Description description, boolean openAtNight,
+      boolean openOnWeekends, String userId) {}
 
   public record CreateProps(String name, String location, String description, boolean openAtNight,
       boolean openOnWeekends, String userId) {}
@@ -22,8 +25,8 @@ public class Barber extends Entity<Barber.BarberProps> {
   public record UpdateProps(String name, String location, String description, Boolean openAtNight,
       Boolean openOnWeekends) {
     public boolean isEmpty() {
-      return (name == null || name.isBlank()) && (location == null || location.isBlank())
-          && (description == null || description.isBlank()) && (openAtNight == null) && (openOnWeekends == null);
+      return (name == null || name.isBlank()) && (location == null || location.isBlank()) && (description == null)
+          && (openAtNight == null) && (openOnWeekends == null);
     }
 
     public static Builder builder() {
@@ -69,10 +72,12 @@ public class Barber extends Entity<Barber.BarberProps> {
   }
 
   private static final Name.Factory nameFactory = new Name.Factory();
+  private static final Location.Factory locationFactory = new Location.Factory();
+  private static final Description.Factory descriptionFactory = new Description.Factory();
 
   public Name name;
-  public String location;
-  public String description;
+  public Location location;
+  public Description description;
   public Boolean openAtNight;
   public Boolean openOnWeekends;
   public String userId;
@@ -109,7 +114,23 @@ public class Barber extends Entity<Barber.BarberProps> {
 
       Name validName = ((Either.Right<InvalidNameError, Name>) nameOrError).value();
 
-      var validatedProps = new BarberProps(validName, props.location(), props.description(), props.openAtNight(),
+      var locationOrError = locationFactory.create(props.location());
+
+      if (locationOrError instanceof Either.Left<InvalidLocationError, Location> left) {
+        return Either.left(left.value());
+      }
+
+      Location validLocation = ((Either.Right<InvalidLocationError, Location>) locationOrError).value();
+
+      var descriptionOrError = descriptionFactory.create(props.description());
+
+      if (descriptionOrError instanceof Either.Left<InvalidDescriptionError, Description> left) {
+        return Either.left(left.value());
+      }
+
+      Description validDescription = ((Either.Right<InvalidDescriptionError, Description>) descriptionOrError).value();
+
+      var validatedProps = new BarberProps(validName, validLocation, validDescription, props.openAtNight(),
           props.openOnWeekends(), props.userId());
 
       return Either.right(new Barber(null, validatedProps));
@@ -133,11 +154,34 @@ public class Barber extends Entity<Barber.BarberProps> {
         if (nameOrError instanceof Either.Left<InvalidNameError, Name> left) {
           return Either.left(left.value());
         }
+
         updatedName = ((Either.Right<InvalidNameError, Name>) nameOrError).value();
       }
 
-      String updatedLocation = (props.location() != null) ? props.location() : currentBarber.location;
-      String updatedDescription = (props.description() != null) ? props.description() : currentBarber.description;
+      Location updatedLocation = currentBarber.location;
+
+      if (props.location() != null) {
+        var locationOrError = locationFactory.create(props.location());
+
+        if (locationOrError instanceof Either.Left<InvalidLocationError, Location> left) {
+          return Either.left(left.value());
+        }
+
+        updatedLocation = ((Either.Right<InvalidLocationError, Location>) locationOrError).value();
+      }
+
+      Description updatedDescription = currentBarber.description;
+
+      if (props.description() != null) {
+        var descriptionOrError = descriptionFactory.create(props.description());
+
+        if (descriptionOrError instanceof Either.Left<InvalidDescriptionError, Description> left) {
+          return Either.left(left.value());
+        }
+
+        updatedDescription = ((Either.Right<InvalidDescriptionError, Description>) descriptionOrError).value();
+      }
+
       Boolean updatedOpenAtNight = (props.openAtNight() != null) ? props.openAtNight() : currentBarber.openAtNight;
       Boolean updatedOpenOnWeekends = (props.openOnWeekends() != null)
           ? props.openOnWeekends()
@@ -149,10 +193,34 @@ public class Barber extends Entity<Barber.BarberProps> {
       return Either.right(new Barber(currentBarber.getId(), validatedProps));
     }
 
-    public Barber reconstitute(CreateProps props, String id, Instant createdAt, Instant updatedAt) {
-      Name validName = ((Either.Right<InvalidNameError, Name>) nameFactory.create(props.name())).value();
-      var barberProps = new BarberProps(validName, props.location(), props.description(), props.openAtNight(),
+      public Barber reconstitute(CreateProps props, String id, Instant createdAt, Instant updatedAt) {
+      var nameOrError = nameFactory.create(props.name());
+
+      if (nameOrError instanceof Either.Left<InvalidNameError, Name> left) {
+        throw new IllegalArgumentException(left.value().getMessage());
+      }
+
+      Name validName = ((Either.Right<InvalidNameError, Name>) nameOrError).value();
+
+      var locationOrError = locationFactory.create(props.location());
+
+      if (locationOrError instanceof Either.Left<InvalidLocationError, Location> left) {
+        throw new IllegalArgumentException(left.value().getMessage());
+      }
+
+      Location validLocation = ((Either.Right<InvalidLocationError, Location>) locationOrError).value();
+
+      var descriptionOrError = descriptionFactory.create(props.description());
+
+      if (descriptionOrError instanceof Either.Left<InvalidDescriptionError, Description> left) {
+        throw new IllegalArgumentException(left.value().getMessage());
+      }
+
+      Description validDescription = ((Either.Right<InvalidDescriptionError, Description>) descriptionOrError).value();
+
+      var barberProps = new BarberProps(validName, validLocation, validDescription, props.openAtNight(),
           props.openOnWeekends(), props.userId());
+
       return new Barber(barberProps, id, createdAt, updatedAt);
     }
   }

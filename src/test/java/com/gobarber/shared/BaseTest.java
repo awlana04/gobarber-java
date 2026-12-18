@@ -1,3 +1,4 @@
+
 package com.gobarber.shared;
 
 import java.time.Instant;
@@ -7,21 +8,21 @@ public abstract class BaseTest<S> {
 
   protected final String name = "John Doe";
   protected final String email = "john@doe.com";
-  protected final String password = "johndoe";
+  protected final String password = "johndoe1";
   protected final String location = "Somewhere Over the Rainbow";
   protected final String newName = "Jane Doe";
-  protected final String newPassword = "janedoe";
+  protected final String newPassword = "janedoe1";
   protected final String newLocation = "Somewhere Over the Clouds";
   protected final String invalidName = "Jo";
   protected final String barberName = "John Barber";
   protected final String barberLocation = "Somewhere Over the Rainbow";
-  protected final String description = "I am a barber with a piano";
+  protected final String description = "I am a barber with a piano and excellent service";
   protected final Boolean openAtNight = true;
   protected final Boolean openOnWeekends = true;
   protected final String userId = "user-123-456";
   protected final String newBarberName = "Jane Doe";
   protected final String newBarberLocation = "Somewhere Over the Clouds";
-  protected final String newDescription = "I am a barber with a guitar";
+  protected final String newDescription = "I am a barber with a guitar and excellent service";
   protected final String barberId = "barber-123-456";
   protected final Instant createdAt = Instant.parse("2024-06-01T14:30:00Z");
   protected final Instant updatedAt = Instant.parse("2024-06-02T14:30:00Z");

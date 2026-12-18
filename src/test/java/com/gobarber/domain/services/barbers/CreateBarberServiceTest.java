@@ -1,3 +1,4 @@
+
 package com.gobarber.domain.services.barbers;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -10,6 +11,7 @@ import com.gobarber.domain.shared.AppError;
 import com.gobarber.domain.shared.Either;
 import com.gobarber.domain.shared.errors.BarberRepositoryError;
 import com.gobarber.domain.shared.errors.InvalidNameError;
+import com.gobarber.domain.shared.errors.InvalidDescriptionError;
 import com.gobarber.domain.shared.errors.UserRepositoryError;
 import com.gobarber.domain.usecases.BarbersUsecase;
 import com.gobarber.inmemory.InMemoryBarberRepository;
@@ -83,19 +85,18 @@ class CreateBarberServiceTest extends BaseTest<CreateBarberService> {
   }
 
   @Test
-  void shouldDefaultNullDescriptionToEmptyStringWhenCreatingBarber() {
+  void shouldReturnLeftWhenDescriptionIsNull() {
     var user = registerUser();
 
     var response = env.sut()
         .handle(new CreateBarberService.Request(barberName, barberLocation, null, false, false, user.getId()));
 
-    assertTrue(response.isRight());
+    assertTrue(response.isLeft());
+    assertTrue(env.barbersRepository().items.isEmpty());
 
-    var data = ((Either.Right<AppError, CreateBarberService.Response>) response).value();
-
-    assertEquals("", data.output().description());
-    assertFalse(data.output().openAtNight());
-    assertFalse(data.output().openOnWeekends());
+    if (response instanceof Either.Left<AppError, CreateBarberService.Response> left) {
+      assertInstanceOf(InvalidDescriptionError.class, left.value());
+    }
   }
 
   @Test

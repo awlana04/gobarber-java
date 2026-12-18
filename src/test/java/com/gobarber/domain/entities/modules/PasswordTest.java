@@ -4,37 +4,55 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 
-class PasswordTest {
+import com.gobarber.domain.shared.Either;
+import com.gobarber.domain.shared.errors.InvalidPasswordError;
+import com.gobarber.shared.BaseTest;
+
+class PasswordTest extends BaseTest {
+
+  private final Password.Factory factory = new Password.Factory();
+
+  @Test
+  void shouldNotCreatePasswordWithNullValue() {
+    assertTrue(factory.create(null).isLeft());
+  }
 
   @Test
   void shouldNotCreatePasswordWithBlankValue() {
-    var result = new Password.Factory().create("");
-    assertTrue(result.isLeft());
+    assertTrue(factory.create("").isLeft());
+    assertTrue(factory.create("        ").isLeft());
   }
 
   @Test
   void shouldNotCreatePasswordWithLessThan8Characters() {
-    var result = new Password.Factory().create("1234567");
-    assertTrue(result.isLeft());
+    assertTrue(factory.create("1234567").isLeft());
   }
 
   @Test
   void shouldNotCreatePasswordWithMoreThan128Characters() {
-    var password = "a".repeat(129);
-    var result = new Password.Factory().create(password);
-    assertTrue(result.isLeft());
+    assertTrue(factory.create("a".repeat(129)).isLeft());
   }
 
   @Test
   void shouldCreatePasswordWith8Characters() {
-    var result = new Password.Factory().create("12345678");
-    assertTrue(result.isRight());
+    assertTrue(factory.create("12345678").isRight());
   }
 
   @Test
   void shouldCreatePasswordWith128Characters() {
-    var password = "a".repeat(128);
-    var result = new Password.Factory().create(password);
+    assertTrue(factory.create("a".repeat(128)).isRight());
+  }
+
+  @Test
+  void shouldPreserveSpacesInPassword() {
+    String passwordWithSpaces = "  12345678  ";
+
+    var result = factory.create(passwordWithSpaces);
+
     assertTrue(result.isRight());
+
+    var validPassword = ((Either.Right<InvalidPasswordError, Password>) result).value();
+
+    assertEquals(passwordWithSpaces, validPassword.value);
   }
 }
