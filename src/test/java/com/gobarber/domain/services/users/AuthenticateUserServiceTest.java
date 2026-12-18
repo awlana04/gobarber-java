@@ -20,7 +20,7 @@ class AuthenticateUserServiceTest {
 
   private final String name = "John Doe";
   private final String email = "john@doe.com";
-  private final String password = "johndoe";
+  private final String password = "johndoe1";
   private final String location = "Belém";
 
   private SutOutput env;

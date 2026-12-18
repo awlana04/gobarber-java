@@ -1,3 +1,4 @@
+
 package com.gobarber.shared;
 
 import java.time.Instant;
@@ -7,10 +8,10 @@ public abstract class BaseTest<S> {
 
   protected final String name = "John Doe";
   protected final String email = "john@doe.com";
-  protected final String password = "johndoe";
+  protected final String password = "johndoe1";
   protected final String location = "Somewhere Over the Rainbow";
   protected final String newName = "Jane Doe";
-  protected final String newPassword = "janedoe";
+  protected final String newPassword = "janedoe1";
   protected final String newLocation = "Somewhere Over the Clouds";
   protected final String invalidName = "Jo";
   protected final String barberName = "John Barber";
