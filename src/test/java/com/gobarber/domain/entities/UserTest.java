@@ -1,3 +1,4 @@
+
 package com.gobarber.domain.entities;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -85,7 +86,7 @@ class UserTest extends BaseTest<User.Factory> {
     assertTrue(response.isRight());
     assertNotNull(currentResponse.getId());
     assertEquals(name, currentResponse.name.value);
-    assertEquals(email, currentResponse.email);
+    assertEquals(email, currentResponse.email.value);
     assertEquals(password, currentResponse.password);
     assertEquals(location, currentResponse.location);
   }
@@ -106,7 +107,7 @@ class UserTest extends BaseTest<User.Factory> {
     assertNotEquals(currentResponse.password, updatedUser.password);
     assertNotEquals(currentResponse.location, updatedUser.location);
     assertEquals(name, updatedUser.name.value); // Immutable data
-    assertEquals(email, updatedUser.email);
+    assertEquals(email, updatedUser.email.value);
     assertEquals(newPassword, updatedUser.password); // New data
     assertEquals(newLocation, updatedUser.location);
   }
@@ -125,7 +126,7 @@ class UserTest extends BaseTest<User.Factory> {
     assertNotEquals(currentResponse.password, updatedUser.password);
     assertNotEquals(currentResponse.location, updatedUser.location);
     assertEquals(newName, updatedUser.name.value);
-    assertEquals(email, updatedUser.email);
+    assertEquals(email, updatedUser.email.value);
     assertEquals(newPassword, updatedUser.password);
     assertEquals(newLocation, updatedUser.location);
   }

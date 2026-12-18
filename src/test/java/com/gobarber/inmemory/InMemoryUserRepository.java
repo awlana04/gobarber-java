@@ -17,7 +17,7 @@ public class InMemoryUserRepository implements IUserRepository {
 
   @Override
   public Optional<User> findByEmail(String email) {
-    return items.stream().filter(user -> user.email.equals(email)).findFirst();
+    return items.stream().filter(user -> user.email.value.equals(email)).findFirst();
   }
 
   @Override
