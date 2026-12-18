@@ -153,7 +153,7 @@ public class JsonDatabaseServer {
         User u = users.get(i);
         sb.append(String.format(
             "    {\"id\":\"%s\",\"name\":\"%s\",\"email\":\"%s\",\"password\":\"%s\",\"location\":\"%s\",\"createdAt\":\"%s\",\"updatedAt\":\"%s\"}%s\n",
-            u.getId(), u.name.value, u.email.value, u.password, u.location, u.getCreatedAt(), u.getUpdatedAt(),
+            u.getId(), u.name.value, u.email.value, u.password, u.location.value, u.getCreatedAt(), u.getUpdatedAt(),
             i < users.size() - 1 ? "," : ""));
       }
       sb.append("  ],\n");
@@ -163,7 +163,7 @@ public class JsonDatabaseServer {
         Barber b = barbers.get(i);
         sb.append(String.format(
             "    {\"id\":\"%s\",\"name\":\"%s\",\"location\":\"%s\",\"description\":\"%s\",\"openAtNight\":%s,\"openOnWeekends\":%s,\"userId\":\"%s\",\"createdAt\":\"%s\",\"updatedAt\":\"%s\"}%s\n",
-            b.getId(), b.name.value, b.location, b.description, b.openAtNight, b.openOnWeekends, b.userId,
+            b.getId(), b.name.value, b.location.value, b.description, b.openAtNight, b.openOnWeekends, b.userId,
             b.getCreatedAt(), b.getUpdatedAt(), i < barbers.size() - 1 ? "," : ""));
       }
       sb.append("  ],\n");
@@ -249,7 +249,6 @@ public class JsonDatabaseServer {
 
     @Override
     public Appointments save(Appointments appointment) {
-
       var appointments = readAppointments();
       appointments.add(appointment);
       writeDatabase(readUsers(), readBarbers(), appointments);

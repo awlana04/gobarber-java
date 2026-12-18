@@ -59,9 +59,8 @@ public class CreateUserService
 
     String token = this.tokenAdapter.createToken(savedUser.getId());
 
-    var userOutput = new UserOutput(savedUser.getId(), savedUser.name.value, savedUser.email.value, savedUser.location,
-        savedUser.avatar, savedUser.getCreatedAt(), savedUser.getUpdatedAt());
-
+    var userOutput = new UserOutput(savedUser.getId(), savedUser.name.value, savedUser.email.value,
+        savedUser.location.value, savedUser.avatar, savedUser.getCreatedAt(), savedUser.getUpdatedAt());
     return Either.right(new Response(userOutput, token));
   }
 }

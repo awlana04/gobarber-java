@@ -1,3 +1,4 @@
+
 package com.gobarber.domain.entities;
 
 import java.time.Instant;
@@ -10,11 +11,13 @@ import com.gobarber.domain.shared.Either;
 
 import com.gobarber.domain.shared.errors.InvalidBarberError;
 import com.gobarber.domain.shared.errors.InvalidNameError;
+import com.gobarber.domain.shared.errors.InvalidLocationError;
 import com.gobarber.domain.entities.modules.Name;
+import com.gobarber.domain.entities.modules.Location;
 
 public class Barber extends Entity<Barber.BarberProps> {
-  public record BarberProps(Name name, String location, String description, boolean openAtNight, boolean openOnWeekends,
-      String userId) {}
+  public record BarberProps(Name name, Location location, String description, boolean openAtNight,
+      boolean openOnWeekends, String userId) {}
 
   public record CreateProps(String name, String location, String description, boolean openAtNight,
       boolean openOnWeekends, String userId) {}
@@ -69,9 +72,10 @@ public class Barber extends Entity<Barber.BarberProps> {
   }
 
   private static final Name.Factory nameFactory = new Name.Factory();
+  private static final Location.Factory locationFactory = new Location.Factory();
 
   public Name name;
-  public String location;
+  public Location location;
   public String description;
   public Boolean openAtNight;
   public Boolean openOnWeekends;
@@ -109,7 +113,15 @@ public class Barber extends Entity<Barber.BarberProps> {
 
       Name validName = ((Either.Right<InvalidNameError, Name>) nameOrError).value();
 
-      var validatedProps = new BarberProps(validName, props.location(), props.description(), props.openAtNight(),
+      var locationOrError = locationFactory.create(props.location());
+
+      if (locationOrError instanceof Either.Left<InvalidLocationError, Location> left) {
+        return Either.left(left.value());
+      }
+
+      Location validLocation = ((Either.Right<InvalidLocationError, Location>) locationOrError).value();
+
+      var validatedProps = new BarberProps(validName, validLocation, props.description(), props.openAtNight(),
           props.openOnWeekends(), props.userId());
 
       return Either.right(new Barber(null, validatedProps));
@@ -133,10 +145,22 @@ public class Barber extends Entity<Barber.BarberProps> {
         if (nameOrError instanceof Either.Left<InvalidNameError, Name> left) {
           return Either.left(left.value());
         }
+
         updatedName = ((Either.Right<InvalidNameError, Name>) nameOrError).value();
       }
 
-      String updatedLocation = (props.location() != null) ? props.location() : currentBarber.location;
+      Location updatedLocation = currentBarber.location;
+
+      if (props.location() != null) {
+        var locationOrError = locationFactory.create(props.location());
+
+        if (locationOrError instanceof Either.Left<InvalidLocationError, Location> left) {
+          return Either.left(left.value());
+        }
+
+        updatedLocation = ((Either.Right<InvalidLocationError, Location>) locationOrError).value();
+      }
+
       String updatedDescription = (props.description() != null) ? props.description() : currentBarber.description;
       Boolean updatedOpenAtNight = (props.openAtNight() != null) ? props.openAtNight() : currentBarber.openAtNight;
       Boolean updatedOpenOnWeekends = (props.openOnWeekends() != null)
@@ -151,8 +175,12 @@ public class Barber extends Entity<Barber.BarberProps> {
 
     public Barber reconstitute(CreateProps props, String id, Instant createdAt, Instant updatedAt) {
       Name validName = ((Either.Right<InvalidNameError, Name>) nameFactory.create(props.name())).value();
-      var barberProps = new BarberProps(validName, props.location(), props.description(), props.openAtNight(),
+      Location validLocation = ((Either.Right<InvalidLocationError, Location>) locationFactory.create(props.location()))
+          .value();
+
+      var barberProps = new BarberProps(validName, validLocation, props.description(), props.openAtNight(),
           props.openOnWeekends(), props.userId());
+
       return new Barber(barberProps, id, createdAt, updatedAt);
     }
   }
